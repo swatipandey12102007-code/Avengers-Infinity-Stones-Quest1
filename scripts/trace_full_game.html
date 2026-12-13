@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Trace Full Game</title>
+</head>
+<body>
+  <div id="console-logs"></div>
+  <script>
+    window.onerror = function(msg, url, line, col, err) {
+      document.getElementById('console-logs').innerHTML += '<div class="err">ERR: ' + msg + ' at ' + line + ':' + col + '</div>';
+    };
+    console.error = function() {
+      document.getElementById('console-logs').innerHTML += '<div class="console-err">' + Array.from(arguments).join(' ') + '</div>';
+    };
+  </script>
+  <iframe id="app-frame" src="../index.html" style="width:1200px; height:800px;"></iframe>
+  <script>
+    const frame = document.getElementById('app-frame');
+    frame.onload = async () => {
+      const w = frame.contentWindow;
+      const gm = w.gameManager;
+      const log = document.getElementById('console-logs');
+      function addLog(txt) {
+        log.innerHTML += '<div>' + txt + '</div>';
+      }
+
+      // Check each module in window
+      addLog('Modules in window:');
+      addLog('space: ' + !!w.spaceStoneGame);
+      addLog('mind: ' + !!w.mindStoneGame);
+      addLog('reality: ' + !!w.realityStoneGame);
+      addLog('power: ' + !!w.powerStoneGame);
+      addLog('time: ' + !!w.timeStoneGame);
+      addLog('soul: ' + !!w.soulStoneGame);
+      
+      // Test starting each module in isolation:
+      const container = w.document.getElementById('game-board-container');
+      
+      try {
+        addLog('--- Testing PowerStoneGame.start ---');
+        w.powerStoneGame.start(container, (sc) => addLog('Power onComplete: ' + sc));
+        addLog('Power canvas width/height: ' + w.powerStoneGame.canvas.width + 'x' + w.powerStoneGame.canvas.height);
+        addLog('Power targets count: ' + w.powerStoneGame.targets.length);
+        w.powerStoneGame.cleanUp();
+      } catch (e) {
+        addLog('POWER ERROR: ' + e.message + '\n' + e.stack);
+      }
+
+      try {
+        addLog('--- Testing SoulStoneGame.start ---');
+        w.soulStoneGame.start(container, (sc) => addLog('Soul onComplete: ' + sc));
+        addLog('Soul canvas width/height: ' + w.soulStoneGame.canvas.width + 'x' + w.soulStoneGame.canvas.height);
+        addLog('Soul beamPath count: ' + w.soulStoneGame.beamPath.length);
+        w.soulStoneGame.cleanUp();
+      } catch (e) {
+        addLog('SOUL ERROR: ' + e.message + '\n' + e.stack);
+      }
+    };
+  </script>
+</body>
+</html>

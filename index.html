@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Infinity Gauntlet Challenge | 10-Stage Avengers Cosmic Arcade</title>
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/theme.css?v=5">
+  <link rel="stylesheet" href="css/components.css?v=5">
+</head>
+<body data-stone="welcome">
+
+  <!-- Dynamic Living Galaxy Starfield Canvas -->
+  <canvas id="bg-starfield"></canvas>
+
+  <!-- Atmospheric Luminous Nebula Overlays -->
+  <div class="nebula-overlay"></div>
+  <div class="arcade-scanlines"></div>
+
+  <!-- Main App Wrapper (True Full Viewport 100vw x 100vh) -->
+  <div id="app-container">
+
+    <!-- PERSISTENT TOP HUD (Visible throughout gameplay and boss battle) -->
+    <header id="top-hud" class="hidden">
+      <!-- Player Profile -->
+      <div class="hud-player-info">
+        <div class="hud-avatar" id="hud-avatar-initial">A</div>
+        <div class="hud-player-text">
+          <span class="hud-player-label">PLAYER • <span id="hud-stage-counter" style="color:#38bdf8;">STAGE 1/10</span></span>
+          <span class="hud-player-name" id="hud-player-name">AVENGER</span>
+        </div>
+      </div>
+
+      <!-- 10-Stage Mission Progress Track (6 Infinity Stones + 4 Avengers Protocols) -->
+      <div class="hud-stones-container hud-track-10" id="hud-stones-container" title="10 Stages Progress">
+        <!-- 1. Space Stone -->
+        <div class="stone-socket stone-space" id="socket-space" data-stage-key="space" title="1. Space Stone: Space Maze">
+          <span class="socket-icon">S</span>
+        </div>
+        <!-- 2. Mind Stone -->
+        <div class="stone-socket stone-mind" id="socket-mind" data-stage-key="mind" title="2. Mind Stone: Symbol Memory">
+          <span class="socket-icon">M</span>
+        </div>
+        <!-- 3. Stark Protocol -->
+        <div class="stone-socket stone-codebreaker" id="socket-codebreaker" data-stage-key="codebreaker" title="3. Iron Man: Power Wire Connect">
+          <span class="socket-icon">J</span>
+        </div>
+        <!-- 4. Cap Protocol -->
+        <div class="stone-socket stone-ricochet" id="socket-ricochet" data-stage-key="ricochet" title="4. Captain America: Shield Bounce">
+          <span class="socket-icon">★</span>
+        </div>
+        <!-- 5. Power Stone -->
+        <div class="stone-socket stone-power" id="socket-power" data-stage-key="power" title="5. Power Stone: Hit Cores 1-2-3-4">
+          <span class="socket-icon">P</span>
+        </div>
+        <!-- 6. Thor Protocol -->
+        <div class="stone-socket stone-stormbreaker" id="socket-stormbreaker" data-stage-key="stormbreaker" title="6. Thor: Connect Power Pipes">
+          <span class="socket-icon">⚡</span>
+        </div>
+        <!-- 7. Time Stone -->
+        <div class="stone-socket stone-time" id="socket-time" data-stage-key="time" title="7. Time Stone: Stop Spinning Rings">
+          <span class="socket-icon">T</span>
+        </div>
+        <!-- 8. Soul Stone -->
+        <div class="stone-socket stone-soul" id="socket-soul" data-stage-key="soul" title="8. Soul Stone: 4x4 Symbol Grid">
+          <span class="socket-icon">Ω</span>
+        </div>
+        <!-- 9. Reality Stone -->
+        <div class="stone-socket stone-reality" id="socket-reality" data-stage-key="reality" title="9. Reality Stone: Slide the Tiles (1 to 8)">
+          <span class="socket-icon">R</span>
+        </div>
+        <!-- 10. Quantum Defense Protocol -->
+        <div class="stone-socket stone-quantum" id="socket-quantum" data-stage-key="quantum" title="10. Iron Man: Protect the Tesseract">
+          <span class="socket-icon">Q</span>
+        </div>
+      </div>
+
+      <!-- Live Telemetry Metrics: Streak, Accuracy, Score & Timer -->
+      <div class="hud-metrics">
+        <div class="hud-metric-box hud-telemetry-compact">
+          <span class="hud-metric-label">STREAK / ACC</span>
+          <span class="hud-metric-value" style="font-size:0.95rem; color:#fde047;">
+            <span id="hud-combo-val">1x</span> • <span id="hud-accuracy-val">100%</span>
+          </span>
+        </div>
+        <div class="hud-metric-box">
+          <span class="hud-metric-label">SCORE</span>
+          <span class="hud-metric-value" id="hud-score-val">0000</span>
+        </div>
+        <div class="hud-metric-box">
+          <span class="hud-metric-label">TIME</span>
+          <span class="hud-metric-value" id="hud-timer-val">00:00</span>
+        </div>
+
+        <!-- Controls: Pause, Audio Mute, Hall of Fame & Mission Menu -->
+        <div class="hud-controls">
+          <button id="btn-pause-game" class="hud-btn" title="Pause / Resume Game (P)" aria-label="Pause Game" style="width:auto; padding:0 10px; gap:5px; font-weight:800; font-size:0.75rem; border-color:rgba(251,191,36,0.45); color:#fde047;">
+            <span id="pause-btn-icon">⏸</span>
+            <span id="pause-btn-text">PAUSE</span>
+          </button>
+          <button id="btn-return-menu" class="hud-btn" title="Mission Select (10 Stages)" aria-label="Mission Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          </button>
+          <button id="btn-toggle-sound" class="hud-btn" title="Toggle Synthesized Audio" aria-label="Toggle Sound">
+            <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            <svg id="icon-sound-off" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+          </button>
+          <button id="btn-open-leaderboard" class="hud-btn" title="View Top Rankings" aria-label="Open Leaderboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         SCREEN 1: ATTRACT / WELCOME SCREEN
+         ==================================================================== -->
+    <main id="screen-welcome" class="screen-view">
+      <!-- Left Hero Column -->
+      <div class="welcome-hero">
+        <div class="welcome-badge">
+          <span>★</span> SCIENCE MELA 2026 • 10 AVENGERS GAMES
+        </div>
+        <h1 class="welcome-title title-font">
+          INFINITY GAUNTLET<br>
+          <span class="glow-text-gold">CHALLENGE</span>
+        </h1>
+        <p class="welcome-subtitle">
+          Thanos is coming! Play and win <strong>10 fun, different mini-games</strong> with the Avengers, power up the Infinity Gauntlet, and beat Thanos in the final battle!
+        </p>
+
+        <!-- Player Name Input Field -->
+        <div class="welcome-input-group">
+          <label for="player-name-input" class="welcome-input-label">Enter Your Name</label>
+          <input
+            type="text"
+            id="player-name-input"
+            class="welcome-input"
+            placeholder="e.g. IronSpidey, Shuri..."
+            maxlength="24"
+            autocomplete="off"
+            spellcheck="false"
+          >
+        </div>
+
+        <!-- Start Mission Action -->
+        <div class="welcome-actions">
+          <button id="btn-start-mission" class="btn-cosmic btn-gold">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            START GAME
+          </button>
+          <button id="btn-open-missions" class="btn-cosmic btn-cyan" title="Pick any of the 10 stages">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            CHOOSE A STAGE
+          </button>
+          <button id="btn-how-to-play" class="btn-cosmic btn-outline">
+            HOW TO PLAY
+          </button>
+        </div>
+
+        <!-- Allied Avengers & Thanos Character Roster Preview -->
+        <div class="welcome-roster-section">
+          <span class="roster-section-title glow-text-cyan">★ TEAM UP WITH THE AVENGERS ACROSS 10 STAGES:</span>
+          <div class="welcome-roster-grid">
+            <div class="roster-hero-card" title="Iron Man: Space Stone, JARVIS Cipher & Quantum Balancer">
+              <img src="assets/images/characters/ironman.png" alt="Iron Man" class="roster-avatar">
+              <span class="roster-name">Iron Man</span>
+              <span class="roster-stone stone-tag-space">Space / Stark</span>
+            </div>
+            <div class="roster-hero-card" title="Doctor Strange: Mind & Time Stones">
+              <img src="assets/images/characters/doctor_strange.png" alt="Doctor Strange" class="roster-avatar">
+              <span class="roster-name">Dr. Strange</span>
+              <span class="roster-stone stone-tag-mind">Mind / Time</span>
+            </div>
+            <div class="roster-hero-card" title="Scarlet Witch: Reality Stone Symmetry">
+              <img src="assets/images/characters/scarlet_witch.png" alt="Scarlet Witch" class="roster-avatar">
+              <span class="roster-name">Scarlet Witch</span>
+              <span class="roster-stone stone-tag-reality">Reality</span>
+            </div>
+            <div class="roster-hero-card" title="Thor: Power Stone & Bifrost Grid">
+              <img src="assets/images/characters/thor.png" alt="Thor" class="roster-avatar">
+              <span class="roster-name">Thor</span>
+              <span class="roster-stone stone-tag-power">Power / Thor</span>
+            </div>
+            <div class="roster-hero-card" title="Captain America: Shield Ricochet & Soul Stone">
+              <img src="assets/images/characters/captain_america.png" alt="Captain America" class="roster-avatar">
+              <span class="roster-name">Capt. America</span>
+              <span class="roster-stone stone-tag-soul">Cap / Soul</span>
+            </div>
+            <div class="roster-hero-card roster-thanos-card" title="Thanos: 3-Phase Final Boss">
+              <img src="assets/images/characters/thanos.png" alt="Thanos" class="roster-avatar">
+              <span class="roster-name">Thanos</span>
+              <span class="roster-stone stone-tag-thanos">Final Boss</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Top 5 Leaderboard Preview (Real Visitors Only) -->
+      <div class="welcome-leaderboard-card glass-panel">
+        <div class="card-header-flex">
+          <div>
+            <span class="card-title title-font">★ TOP GUARDIANS</span>
+            <div style="font-size:0.72rem; color:var(--text-dim);">SCIENCE MELA HALL OF FAME</div>
+          </div>
+          <!-- Discrete Reset Board Button for Stall Organizers -->
+          <button id="btn-reset-board-welcome" class="btn-discrete-reset" title="Organizers: Wipe test runs before Mela starts">
+            RESET BOARD
+          </button>
+        </div>
+        <div id="top5-list-container" class="top5-list">
+          <!-- Populated by real student runs in leaderboard.js -->
+        </div>
+        <button id="btn-view-all-scores" class="btn-cosmic btn-outline" style="font-size:0.82rem; padding:8px 12px; width:100%;">
+          VIEW TOP 10 RANKINGS
+        </button>
+      </div>
+    </main>
+
+    <!-- ====================================================================
+         SCREEN 2: MISSION BRIEFING OVERLAY (Compatibility & Intro)
+         ==================================================================== -->
+    <div id="screen-briefing" class="modal-overlay hidden">
+      <div class="briefing-card glass-panel">
+        <span class="briefing-tag">MISSION START</span>
+        <h2 class="briefing-title title-font glow-text-cyan">BEAT ALL 10 STAGES</h2>
+        <p class="briefing-text">
+          Every stage is a different game! Solve puzzles, test your memory, aim your shots, and protect the universe before facing Thanos!
+        </p>
+        <div class="briefing-stones-preview">
+          <div class="briefing-stone-pill" style="background:#00e5ff; box-shadow:0 0 12px #00e5ff;" title="Space"></div>
+          <div class="briefing-stone-pill" style="background:#ffd700; box-shadow:0 0 12px #ffd700;" title="Mind"></div>
+          <div class="briefing-stone-pill" style="background:#ff2a6d; box-shadow:0 0 12px #ff2a6d;" title="Reality"></div>
+          <div class="briefing-stone-pill" style="background:#c048ff; box-shadow:0 0 12px #c048ff;" title="Power"></div>
+          <div class="briefing-stone-pill" style="background:#00ff9d; box-shadow:0 0 12px #00ff9d;" title="Time"></div>
+          <div class="briefing-stone-pill" style="background:#ff8800; box-shadow:0 0 12px #ff8800;" title="Soul"></div>
+        </div>
+        <div class="briefing-timer-bar">
+          <div id="briefing-timer-fill" class="briefing-timer-fill"></div>
+        </div>
+        <button id="btn-skip-briefing" class="btn-cosmic btn-gold" style="margin-top:10px;">
+          SKIP BRIEFING &amp; LAUNCH
+        </button>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         PROMINENT AVENGERS HERO MISSION TRANSMISSION MODAL
+         ==================================================================== -->
+    <div id="modal-hero-briefing" class="modal-overlay hidden">
+      <div class="hero-briefing-modal-card glass-panel" id="hero-briefing-card">
+        <div class="hero-briefing-left">
+          <div class="hero-briefing-portrait-frame" id="hero-briefing-portrait-frame">
+            <img src="assets/images/characters/ironman.png" alt="Hero" id="hero-briefing-img" class="hero-briefing-img">
+            <div class="hero-briefing-scanline"></div>
+          </div>
+          <div class="hero-briefing-status-tag" id="hero-briefing-status-tag">
+            ● COMM LINK ACTIVE
+          </div>
+        </div>
+
+        <div class="hero-briefing-right">
+          <div class="hero-briefing-pretitle" id="hero-briefing-pretitle">HERO MESSAGE • NEXT STAGE</div>
+          <h2 class="hero-briefing-name title-font" id="hero-briefing-name">TONY STARK / IRON MAN</h2>
+          <div class="hero-briefing-sub" id="hero-briefing-sub">STAGE 1 • SPACE MAZE</div>
+
+          <div class="hero-briefing-speech-box">
+            <div class="hero-quote-mark">“</div>
+            <p class="hero-briefing-quote" id="hero-briefing-quote">
+              "Find the golden keys, use portals to jump ahead, and reach the exit before fuel runs out!"
+            </p>
+          </div>
+
+          <div class="hero-briefing-directive-box">
+            <div class="hero-directive-title">★ HOW TO PLAY &amp; WIN:</div>
+            <ul class="hero-directive-list" id="hero-directive-list">
+              <li>Move with Arrow keys, WASD, or click a square next to your ship.</li>
+              <li>Collect all Golden Keys before going to the exit portal.</li>
+              <li>Don't hit rocks or run out of fuel!</li>
+            </ul>
+          </div>
+
+          <div class="hero-briefing-timer-bar">
+            <div id="hero-briefing-timer-fill" class="hero-briefing-timer-fill"></div>
+          </div>
+
+          <div class="hero-briefing-actions">
+            <button id="btn-hero-briefing-start" class="btn-cosmic btn-gold" style="font-size:1.05rem; padding:10px 26px;">
+              🚀 START STAGE
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         SCREEN 2B: 10-STAGE MISSION SELECTION (ZERO DUPLICATES)
+         ==================================================================== -->
+    <section id="screen-missions" class="screen-view hidden">
+      <div class="missions-header-row">
+        <div class="missions-title-wrap">
+          <div class="welcome-badge">★ 10 DIFFERENT AVENGERS GAMES</div>
+          <h2 class="title-font glow-text-gold">CHOOSE A STAGE</h2>
+        </div>
+        <button id="btn-back-from-missions" class="btn-cosmic btn-outline">
+          ◀ BACK HOME
+        </button>
+      </div>
+
+      <div class="missions-section-title glow-text-cyan">
+        <span>★ PICK ANY STAGE TO PLAY (1 TO 10):</span>
+      </div>
+      <div class="missions-grid-10">
+        <!-- Stage 1 -->
+        <div class="mission-card" data-launch-stage="0" data-launch-stone="space" style="--card-color:#00e5ff; --card-glow:rgba(0,229,255,0.45);">
+          <img src="assets/images/characters/ironman.png" alt="Iron Man" class="mission-card-thumb">
+          <div class="mission-card-content">
+            <span class="mission-card-badge">STAGE 1 • SPACE STONE</span>
+            <div class="mission-card-title">Space Maze</div>
+            <div class="mission-card-hero">Collect keys &amp; save fuel</div>
+            <button class="btn-cosmic btn-cyan mission-card-btn">PLAY STAGE 1</button>
+          </div>
+        </div>
+
+        <!-- Stage 2 -->
+        <div class="mission-card" data-launch-stage="1" data-launch-stone="mind" style="--card-color:#ffd700; --card-glow:rgba(255,215,0,0.45);">
+          <img src="assets/images/characters/doctor_strange.png" alt="Doctor Strange" class="mission-card-thumb">
+          <div class="mission-card-content">
+            <span class="mission-card-badge">STAGE 2 • MIND STONE</span>
+            <div class="mission-card-title">Symbol Memory</div>
+            <div class="mission-card-hero">Remember symbols &amp; spin direction</div>
+            <button class="btn-cosmic btn-gold mission-card-btn">PLAY STAGE 2</button>
+          </div>
+        </div>
+
+        <!-- Stage 3 -->
+        <div class="mission-card" data-launch-stage="2" data-launch-bonus="codebreaker" style="--card-color:#38bdf8; --card-glow:rgba(56,189,248,0.45);">
+          <img src="assets/images/characters/ironman.png" alt="Iron Man" class="mission-card-thumb">
+          <div class="mission-card-content">
+            <span class="mission-card-badge">STAGE 3 • IRON MAN</span>
+            <div class="mission-card-title">Power Wire Connect</div>
+            <div class="mission-card-hero">Match 4 colored wires</div>
+            <button class="btn-cosmic btn-cyan mission-card-btn">PLAY STAGE 3</button>
+          </div>
+        </div>
+
+        <!-- Stage 4 -->
+        <div class="mission-card" data-launch-stage="3" data-launch-bonus="ricochet" style="--card-color:#3b82f6; --card-glow:rgba(59,130,246,0.45);">
+          <img src="assets/images/characters/captain_america.png" alt="Captain America" class="mission-card-thumb">
+          <div class="mission-card-content">
+            <span class="mission-card-badge">STAGE 4 • CAPTAIN AMERICA</span>
+            <div class="mission-card-title">Shield Bounce</div>
+            <div class="mission-card-hero">Hit all 3 targets in 1 throw</div>
+            <button class="btn-cosmic btn-cyan mission-card-btn">PLAY STAGE 4</button>
+          </div>
+        </div>
+
+        <!-- Stage 5 -->
+        <div class="mission-card" data-launch-stage="4" data-launch-stone="power" style="--card-color:#c048ff; --card-glow:rgba(192,72,255,0.45);">
+          <img src="assets/images/characters/thor.png" alt="Thor" class="mission-card-thumb">
+          <div class="mission-card-content">
+            <span class="mission-card-badge">STAGE 5 • POWER STONE</span>
+            <div class="mission-card-title">Hit Cores in Order</div>
+            <div class="mission-card-hero">Click 1 → 2 → 3 → 4 &amp; dodge bombs</div>
+            <button class="btn-cosmic mission-card-btn" style="background:linear-gradient(135deg,#c048ff,#7e22ce);">PLAY STAGE 5</button>
+          </div>
+        </div>
+
+        <!-- Stage 6 -->
+        <div class="mission-card" data-launch-stage="5" data-launch-bonus="stormbreaker" style="--card-color:#a855f7; --card-glow:rgba(168,85,247,0.45);">
+          <img src="assets/images/characters/thor.png" alt="Thor" class="mission-card-thumb">
+          <div class="mission-card-content">
+            <span class="mission-card-badge">STAGE 6 • THOR</span>
+            <div class="mission-card-title">Connect Power Pipes</div>
+            <div class="mission-card-hero">Turn pipes to power 3 stations</div>
+            <button class="btn-cosmic mission-card-btn" style="background:linear-gradient(135deg,#a855f7,#4f46e5);">PLAY STAGE 6</button>
+          </div>
+        </div>
+
+        <!-- Stage 7 -->
+        <div class="mission-card" data-launch-stage="6" data-launch-stone="time" style="--card-color:#00ff9d; --card-glow:rgba(0,255,157,0.45);">
+          <img src="assets/images/characters/doctor_strange.png" alt="Doctor Strange" class="mission-card-thumb">
+          <div class="mission-card-content">
+            <span class="mission-card-badge">STAGE 7 • TIME STONE</span>
+            <div class="mission-card-title">Stop the Spinning Rings</div>
+            <div class="mission-card-hero">Lock 4 rings at the top line</div>
+            <button class="btn-cosmic btn-emerald mission-card-btn">PLAY STAGE 7</button>
+          </div>
+        </div>
+
+        <!-- Stage 8 -->
+        <div class="mission-card" data-launch-stage="7" data-launch-stone="soul" style="--card-color:#ff8800; --card-glow:rgba(255,136,0,0.45);">
+          <img src="assets/images/characters/captain_america.png" alt="Captain America" class="mission-card-thumb">
+          <div class="mission-card-content">
+            <span class="mission-card-badge">STAGE 8 • SOUL STONE</span>
+            <div class="mission-card-title">4x4 Symbol Grid</div>
+            <div class="mission-card-hero">Fill rows, columns &amp; boxes</div>
+            <button class="btn-cosmic btn-gold mission-card-btn" style="background:linear-gradient(135deg,#ff8800,#ea580c); color:#fff;">PLAY STAGE 8</button>
+          </div>
+        </div>
+
+        <!-- Stage 9 -->
+        <div class="mission-card" data-launch-stage="8" data-launch-stone="reality" style="--card-color:#ff2a6d; --card-glow:rgba(255,42,109,0.45);">
+          <img src="assets/images/characters/scarlet_witch.png" alt="Scarlet Witch" class="mission-card-thumb">
+          <div class="mission-card-content">
+            <span class="mission-card-badge">STAGE 9 • REALITY STONE</span>
+            <div class="mission-card-title">Slide the Tiles (1 to 8)</div>
+            <div class="mission-card-hero">Put numbers 1 to 8 in order</div>
+            <button class="btn-cosmic btn-danger mission-card-btn">PLAY STAGE 9</button>
+          </div>
+        </div>
+
+        <!-- Stage 10 -->
+        <div class="mission-card" data-launch-stage="9" data-launch-stone="quantum" style="--card-color:#22d3ee; --card-glow:rgba(34,211,238,0.5);">
+          <img src="assets/images/characters/ironman.png" alt="Iron Man" class="mission-card-thumb">
+          <div class="mission-card-content">
+            <span class="mission-card-badge">STAGE 10 • IRON MAN</span>
+            <div class="mission-card-title">Protect the Tesseract</div>
+            <div class="mission-card-hero">Catch blue energy &amp; shoot drones</div>
+            <button class="btn-cosmic btn-cyan mission-card-btn">PLAY STAGE 10</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 3: TRUE FULL-VIEWPORT MINI-GAME ACTIVE STAGE
+         ==================================================================== -->
+    <section id="screen-game" class="screen-view hidden">
+      <!-- Game Context Header -->
+      <div class="game-header-bar">
+        <div class="game-title-group">
+          <span id="game-stone-badge" class="stone-badge badge-space">STAGE 1: SPACE STONE</span>
+          <span id="game-cs-concept" class="cs-concept-tag">HERO: TONY STARK / IRON MAN</span>
+        </div>
+        <div id="game-instructions" class="game-instruction-banner">
+          Space Maze: Collect all Golden Keys, use portals, and reach the exit before fuel runs out!
+        </div>
+        <div class="game-meta-group" style="display:flex; align-items:center; gap:10px;">
+          <span id="game-stage-indicator" class="game-progress-tag">SECTOR 1 / 2</span>
+          <button id="btn-quick-retry" class="hud-btn" title="Quick Retry Stage" style="font-size:0.75rem; width:auto; padding:0 10px;">
+            ↻ RETRY
+          </button>
+        </div>
+      </div>
+
+      <!-- Mini-Game Dynamic Mount Container -->
+      <div id="game-board-container">
+        <!-- Injected dynamically by mini-game JS scripts -->
+      </div>
+
+      <!-- Floating Animated Avengers Hero Companion & Real-Time Telemetry Reaction Widget -->
+      <div id="hud-hero-companion" class="hud-hero-companion hidden">
+        <div class="companion-avatar-wrapper" id="companion-avatar-box">
+          <div id="companion-svg-slot" class="companion-svg-slot"></div>
+        </div>
+        <div class="companion-speech-bubble" id="companion-speech-bubble">
+          <span class="companion-hero-title" id="companion-hero-title">IRON MAN / JARVIS</span>
+          <span class="companion-message-text" id="companion-message-text">"JARVIS: Trajectory Optimal."</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 4: INFINITY GAUNTLET ACTIVATION & 3-PHASE THANOS BOSS SHOWDOWN
+         ==================================================================== -->
+    <section id="screen-gauntlet" class="screen-view hidden">
+      <div class="gauntlet-cinematic-stage" id="gauntlet-assembly-view">
+        <div class="gauntlet-svg-container">
+          <svg id="gauntlet-main-svg" viewBox="0 0 400 500" width="100%" height="100%">
+            <defs>
+              <linearGradient id="gauntletGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="35%" stop-color="#f59e0b" />
+                <stop offset="70%" stop-color="#b45309" />
+                <stop offset="100%" stop-color="#78350f" />
+              </linearGradient>
+              <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="8" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <path d="M 120 480 L 90 280 L 150 250 L 250 250 L 310 280 L 280 480 Z" fill="url(#gauntletGold)" stroke="#fef08a" stroke-width="3" filter="url(#goldGlow)" />
+            <path d="M 110 320 L 290 320 L 280 340 L 120 340 Z" fill="#92400e" stroke="#fbbf24" stroke-width="2" />
+            <path d="M 130 380 L 270 380 L 260 400 L 140 400 Z" fill="#92400e" stroke="#fbbf24" stroke-width="2" />
+            <path d="M 90 280 L 80 180 L 140 140 L 260 140 L 320 180 L 310 280 Z" fill="url(#gauntletGold)" stroke="#fde047" stroke-width="3" />
+            <path d="M 80 200 L 40 160 L 50 120 L 90 150 Z" fill="url(#gauntletGold)" stroke="#fde047" stroke-width="2" />
+            <path d="M 110 145 L 115 60 L 145 60 L 140 142 Z" fill="url(#gauntletGold)" stroke="#fde047" stroke-width="2" />
+            <path d="M 155 140 L 160 40 L 195 40 L 190 140 Z" fill="url(#gauntletGold)" stroke="#fde047" stroke-width="2" />
+            <path d="M 210 140 L 215 55 L 245 55 L 240 142 Z" fill="url(#gauntletGold)" stroke="#fde047" stroke-width="2" />
+            <path d="M 260 148 L 270 85 L 295 90 L 285 160 Z" fill="url(#gauntletGold)" stroke="#fde047" stroke-width="2" />
+
+            <circle id="g-socket-space" cx="130" cy="142" r="14" fill="#0f172a" stroke="#00e5ff" stroke-width="3" />
+            <circle id="g-socket-mind" cx="200" cy="210" r="22" fill="#0f172a" stroke="#ffd700" stroke-width="4" />
+            <circle id="g-socket-reality" cx="178" cy="140" r="14" fill="#0f172a" stroke="#ff2a6d" stroke-width="3" />
+            <circle id="g-socket-power" cx="228" cy="142" r="14" fill="#0f172a" stroke="#c048ff" stroke-width="3" />
+            <circle id="g-socket-time" cx="68" cy="145" r="14" fill="#0f172a" stroke="#00ff9d" stroke-width="3" />
+            <circle id="g-socket-soul" cx="275" cy="155" r="13" fill="#0f172a" stroke="#ff8800" stroke-width="3" />
+          </svg>
+        </div>
+
+        <div class="gauntlet-energy-status">
+          <h2 id="gauntlet-status-text" class="title-font glow-text-gold" style="font-size:1.4rem;">ASSEMBLING INFINITY GAUNTLET...</h2>
+          <div class="gauntlet-charge-bar">
+            <div id="gauntlet-charge-fill" class="gauntlet-charge-fill"></div>
+          </div>
+          <p id="gauntlet-subtext" style="color:var(--text-dim); font-size:0.88rem;">Synchronizing all 10 tactical protocols</p>
+        </div>
+      </div>
+
+      <!-- 3-Phase Thanos Boss Showdown Container (Mounted by gauntlet.js) -->
+      <div id="thanos-boss-arena" class="thanos-boss-arena hidden"></div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 6: VICTORY & REAL LEADERBOARD SCREEN
+         ==================================================================== -->
+    <section id="screen-victory" class="screen-view hidden">
+      <div class="victory-summary-card glass-panel">
+        <span style="font-size:0.8rem; letter-spacing:2px; color:#4ade80; font-weight:800;">ALL 10 STAGES &amp; TITAN DEFEATED</span>
+        <h1 class="title-font glow-text-gold" style="font-size:2.2rem; line-height:1.1;">UNIVERSE SAVED!</h1>
+        <p style="color:var(--text-dim); font-size:0.95rem;">
+          You conquered all 6 Infinity Stones, mastered all 4 Avengers Tactical Protocols, and shattered Thanos with the final Infinity Snap!
+        </p>
+
+        <div id="victory-rank-badge" class="victory-rank-pill">
+          COSMIC GUARDIAN
+        </div>
+
+        <div style="display:flex; gap:20px; align-items:baseline;">
+          <div>
+            <span style="font-size:0.75rem; color:var(--text-dim);">FINAL SCORE</span>
+            <div id="victory-final-score" class="title-font glow-text-cyan" style="font-size:2.4rem; font-weight:900;">
+              0000
+            </div>
+          </div>
+          <div>
+            <span style="font-size:0.75rem; color:var(--text-dim);">COMPLETION TIME</span>
+            <div id="victory-total-time" class="mono-font" style="font-size:1.8rem; font-weight:700; color:#ffffff;">
+              00:00
+            </div>
+          </div>
+        </div>
+
+        <span style="font-size:0.75rem; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase;">10-STAGE MASTERY BREAKDOWN</span>
+        <div id="victory-stones-grid" class="victory-scores-grid">
+          <!-- Dynamically populated -->
+        </div>
+
+        <div style="margin-top:10px;">
+          <button id="btn-victory-reset" class="btn-cosmic btn-gold" style="width:100%; font-size:1.1rem; padding:14px 20px;">
+            ★ NEW CHALLENGER / NEXT RUN
+          </button>
+        </div>
+      </div>
+
+      <div class="victory-leaderboard-card glass-panel">
+        <div class="card-header-flex">
+          <span class="card-title title-font">★ TOP 10 HALL OF FAME</span>
+          <span style="font-size:0.75rem; color:var(--text-dim);">SCIENCE MELA LEADERBOARD</span>
+        </div>
+
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th style="width:12%;">#</th>
+              <th>HERO</th>
+              <th>SCORE</th>
+              <th>RANK</th>
+              <th style="text-align:right;">TIME</th>
+            </tr>
+          </thead>
+          <tbody id="victory-leaderboard-tbody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ====================================================================
+       GAME PAUSED MODAL OVERLAY
+       ==================================================================== -->
+  <div id="modal-game-paused" class="modal-overlay hidden" style="z-index:260;">
+    <div class="glass-panel" style="max-width:460px; width:90%; padding:32px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:16px; border:2px solid #fde047; box-shadow:0 0 45px rgba(251,191,36,0.4);">
+      <div style="font-size:3rem;">⏸️</div>
+      <h2 class="title-font glow-text-gold" style="font-size:1.85rem;">GAME PAUSED</h2>
+      <p style="color:#cbd5e1; font-size:0.95rem;">
+        Timer and enemies are paused. Take a breather and jump right back in when you're ready!
+      </p>
+      <div style="display:flex; gap:14px; width:100%; margin-top:6px;">
+        <button id="btn-resume-game" class="btn-cosmic btn-gold" style="flex:1; font-size:1rem;">
+          ▶ RESUME GAME
+        </button>
+        <button id="btn-pause-missions" class="btn-cosmic btn-outline" style="flex:1; font-size:0.9rem;">
+          STAGES MENU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       STRICT FAILURE GATE: MISSION FAILED — SECTOR LOCKED OVERLAY
+       ==================================================================== -->
+  <div id="modal-mission-failed" class="modal-overlay hidden">
+    <div class="mission-failed-card glass-panel">
+      <div class="fail-alert-badge">⚠ STAGE NOT CLEARED</div>
+      <h2 class="title-font fail-main-title">TRY AGAIN!</h2>
+      <p class="fail-reason-box" id="fail-reason-text">You didn't finish this stage in time.</p>
+
+      <div class="fail-metrics-row">
+        <div class="fail-metric-pill">
+          <span class="fail-metric-lbl">STAGE</span>
+          <span class="fail-metric-num glow-text-cyan" id="fail-stage-val">STAGE 1 / 10</span>
+        </div>
+        <div class="fail-metric-pill">
+          <span class="fail-metric-lbl">YOUR SCORE</span>
+          <span class="fail-metric-num glow-text-gold" id="fail-score-val">0000</span>
+        </div>
+      </div>
+
+      <p class="fail-guidance-note">
+        Beat this stage to move on, or end your game now and save your score to the leaderboard.
+      </p>
+
+      <div class="fail-actions-row">
+        <button id="btn-fail-retry" class="btn-cosmic btn-gold" style="flex:1;">
+          ↻ TRY AGAIN
+        </button>
+        <button id="btn-fail-save-exit" class="btn-cosmic btn-danger" style="flex:1;">
+          ★ END &amp; SAVE SCORE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       LEADERBOARD MODAL (Accessible anytime)
+       ==================================================================== -->
+  <div id="modal-leaderboard" class="modal-overlay hidden">
+    <div class="modal-content glass-panel">
+      <div class="card-header-flex" style="margin-bottom:16px;">
+        <div>
+          <span class="card-title title-font glow-text-gold">★ HALL OF FAME — TOP RANKINGS</span>
+          <div style="font-size:0.72rem; color:var(--text-dim);">REAL VISITOR RUNS ONLY</div>
+        </div>
+        <button id="btn-close-leaderboard" class="hud-btn" style="border-radius:50%; width:32px; height:32px;">✕</button>
+      </div>
+
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th style="width:12%;">#</th>
+            <th>OPERATIVE</th>
+            <th>SCORE</th>
+            <th>RANK</th>
+            <th style="text-align:right;">TIME</th>
+          </tr>
+        </thead>
+        <tbody id="modal-leaderboard-tbody">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px;">
+        <button id="btn-reset-leaderboard-confirm" class="btn-cosmic btn-danger" style="font-size:0.75rem; padding:6px 14px;">
+          RESET LEADERBOARD
+        </button>
+        <button id="btn-close-leaderboard-foot" class="btn-cosmic btn-outline" style="font-size:0.8rem; padding:6px 18px;">
+          CLOSE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       HOW TO PLAY MODAL (Updated for All 10 Unique Stages + Boss)
+       ==================================================================== -->
+  <div id="modal-how-to-play" class="modal-overlay hidden">
+    <div class="modal-content glass-panel" style="max-width:740px;">
+      <div class="card-header-flex" style="margin-bottom:14px;">
+        <span class="card-title title-font glow-text-cyan">HOW TO PLAY (ALL 10 STAGES)</span>
+        <button id="btn-close-how-to-play" class="hud-btn" style="border-radius:50%; width:32px; height:32px;">✕</button>
+      </div>
+      <div style="font-size:0.86rem; color:#e2e8f0; display:flex; flex-direction:column; gap:10px; line-height:1.5;">
+        <p>Play and beat <strong>10 fun, different mini-games</strong>. Each game has simple controls and a Hint button if you need help!</p>
+        <ul style="padding-left:18px; display:flex; flex-direction:column; gap:5px;">
+          <li><strong style="color:#00e5ff;">1. Space Stone — Space Maze:</strong> Move your ship, pick up all Golden Keys, use portals to jump ahead, and reach the exit before fuel runs out.</li>
+          <li><strong style="color:#ffd700;">2. Mind Stone — Symbol Memory:</strong> Watch the ring spin direction (Clockwise or Counter-Clockwise) and repeat the glowing symbol order.</li>
+          <li><strong style="color:#38bdf8;">3. Iron Man — Power Wire Connect:</strong> Drag between matching colored dots to connect all 4 wires without crossing them.</li>
+          <li><strong style="color:#3b82f6;">4. Captain America — Shield Bounce:</strong> Aim and throw Cap's shield to hit all 3 red targets in one single throw!</li>
+          <li><strong style="color:#c048ff;">5. Power Stone — Hit Cores in Order:</strong> Click the glowing purple circles in order (1 → 2 → 3 → 4) while avoiding red bombs.</li>
+          <li><strong style="color:#a855f7;">6. Thor — Connect Power Pipes:</strong> Click pipe tiles to turn them and connect lightning from the hammer to all 3 stations.</li>
+          <li><strong style="color:#00ff9d;">7. Time Stone — Stop the Spinning Rings:</strong> Press Space or click Lock when each glowing dot passes the top yellow line.</li>
+          <li><strong style="color:#ff8800;">8. Soul Stone — 4x4 Symbol Grid:</strong> Fill the 4x4 grid so every row, column, and 2x2 box has all 4 symbols once.</li>
+          <li><strong style="color:#ff2a6d;">9. Reality Stone — Slide the Tiles (1 to 8):</strong> Click tiles next to the empty space to put numbers 1 to 8 in order.</li>
+          <li><strong style="color:#22d3ee;">10. Iron Man — Protect the Tesseract:</strong> Move left/right to catch 8 Blue Energy Cells and click/Space to shoot Red Drones!</li>
+        </ul>
+        <p style="color:#fde047;"><strong>Final Battle:</strong> Power up the Infinity Gauntlet and beat Thanos in 3 fun mini-rounds!</p>
+      </div>
+      <div style="margin-top:14px; text-align:right;">
+        <button id="btn-close-how-to-play-foot" class="btn-cosmic btn-gold" style="font-size:0.85rem; padding:8px 20px;">
+          GOT IT, LET'S PLAY!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vanilla Scripts -->
+  <script src="js/audio.js?v=5"></script>
+  <script src="js/leaderboard.js?v=5"></script>
+
+  <!-- 10 Unique Mini-Game Modules (Ordered 1..10) -->
+  <script src="js/games/spaceStone.js?v=5"></script>
+  <script src="js/games/mindStone.js?v=5"></script>
+  <script src="js/games/infinityCodebreaker.js?v=5"></script>
+  <script src="js/games/realityStone.js?v=5"></script>
+  <script src="js/games/shieldRicochet.js?v=5"></script>
+  <script src="js/games/powerStone.js?v=5"></script>
+  <script src="js/games/stormbreakerGrid.js?v=5"></script>
+  <script src="js/games/timeStone.js?v=5"></script>
+  <script src="js/games/soulStone.js?v=5"></script>
+  <script src="js/games/quantumBalance.js?v=5"></script>
+
+  <!-- Gauntlet Assembly & 3-Phase Thanos Boss Showdown -->
+  <script src="js/gauntlet.js?v=5"></script>
+
+  <!-- Application Main Controller -->
+  <script src="js/main.js?v=5"></script>
+</body>
+</html>

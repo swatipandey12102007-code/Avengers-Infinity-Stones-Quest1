@@ -1,0 +1,483 @@
+/* ==========================================================================
+   INFINITY GAUNTLET CHALLENGE - THEME & VARIABLES
+   Luminous Cosmic Sci-Fi Palette, Vibrant Deep-Indigo & Royal-Violet Nebula,
+   Dynamic 10-Stage Avengers Theme Shifts & High-Contrast Exhibition UI
+   ========================================================================== */
+
+:root {
+  /* Luminous Cosmic Palette - Deep Indigo to Royal Violet */
+  --bg-deep: #0d1326;
+  --bg-royal: #1a103c;
+  --bg-surface: #131c3a;
+  --bg-card: rgba(18, 26, 58, 0.84);
+  --bg-card-bright: rgba(26, 38, 82, 0.9);
+  --bg-card-border: rgba(56, 189, 248, 0.28);
+  --bg-card-hover: rgba(34, 48, 98, 0.94);
+
+  /* High-Contrast Text & Accents */
+  --text-main: #f8fafc;
+  --text-bright: #ffffff;
+  --text-dim: #cbd5e1;
+  --text-gold: #fbbf24;
+  --text-cyan: #38bdf8;
+  --accent-gold: #fde047;
+  --accent-purple: #c084fc;
+  --danger-red: #ff3b5c;
+  --success-green: #10b981;
+
+  /* 6 Infinity Stones + 4 Avengers Protocols Luminescent Colors */
+  --stone-space: #00e5ff;
+  --stone-space-glow: rgba(0, 229, 255, 0.78);
+  --stone-space-dim: rgba(0, 229, 255, 0.22);
+
+  --stone-mind: #ffd700;
+  --stone-mind-glow: rgba(255, 215, 0, 0.78);
+  --stone-mind-dim: rgba(255, 215, 0, 0.22);
+
+  --stone-codebreaker: #38bdf8;
+  --stone-codebreaker-glow: rgba(56, 189, 248, 0.78);
+
+  --stone-reality: #ff2a6d;
+  --stone-reality-glow: rgba(255, 42, 109, 0.78);
+  --stone-reality-dim: rgba(255, 42, 109, 0.22);
+
+  --stone-ricochet: #3b82f6;
+  --stone-ricochet-glow: rgba(59, 130, 246, 0.78);
+
+  --stone-power: #c048ff;
+  --stone-power-glow: rgba(192, 72, 255, 0.78);
+  --stone-power-dim: rgba(192, 72, 255, 0.22);
+
+  --stone-stormbreaker: #a855f7;
+  --stone-stormbreaker-glow: rgba(168, 85, 247, 0.78);
+
+  --stone-time: #00ff9d;
+  --stone-time-glow: rgba(0, 255, 157, 0.78);
+  --stone-time-dim: rgba(0, 255, 157, 0.22);
+
+  --stone-soul: #ff8800;
+  --stone-soul-glow: rgba(255, 136, 0, 0.78);
+  --stone-soul-dim: rgba(255, 136, 0, 0.22);
+
+  --stone-quantum: #22d3ee;
+  --stone-quantum-glow: rgba(34, 211, 238, 0.78);
+
+  /* Active Stage Dynamic Variable */
+  --active-stone: #38bdf8;
+  --active-stone-glow: rgba(56, 189, 248, 0.45);
+
+  /* Thanos & Boss Colors */
+  --thanos-purple: #9333ea;
+  --thanos-gold: #fbbf24;
+  --thanos-shield: #06b6d4;
+
+  /* Font Family */
+  --font-display: 'Orbitron', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Consolas', 'Courier New', monospace;
+
+  /* Transitions */
+  --transition-fast: 0.18s ease;
+  --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   DYNAMIC COLOR-THEME SHIFTS (BODY DATA-STONE ATTR)
+   ========================================================================== */
+body[data-stone="space"] {
+  --active-stone: var(--stone-space);
+  --active-stone-glow: var(--stone-space-glow);
+}
+
+body[data-stone="mind"] {
+  --active-stone: var(--stone-mind);
+  --active-stone-glow: var(--stone-mind-glow);
+}
+
+body[data-stone="codebreaker"] {
+  --active-stone: var(--stone-codebreaker);
+  --active-stone-glow: var(--stone-codebreaker-glow);
+}
+
+body[data-stone="reality"] {
+  --active-stone: var(--stone-reality);
+  --active-stone-glow: var(--stone-reality-glow);
+}
+
+body[data-stone="ricochet"] {
+  --active-stone: var(--stone-ricochet);
+  --active-stone-glow: var(--stone-ricochet-glow);
+}
+
+body[data-stone="power"] {
+  --active-stone: var(--stone-power);
+  --active-stone-glow: var(--stone-power-glow);
+}
+
+body[data-stone="stormbreaker"] {
+  --active-stone: var(--stone-stormbreaker);
+  --active-stone-glow: var(--stone-stormbreaker-glow);
+}
+
+body[data-stone="time"] {
+  --active-stone: var(--stone-time);
+  --active-stone-glow: var(--stone-time-glow);
+}
+
+body[data-stone="soul"] {
+  --active-stone: var(--stone-soul);
+  --active-stone-glow: var(--stone-soul-glow);
+}
+
+body[data-stone="quantum"] {
+  --active-stone: var(--stone-quantum);
+  --active-stone-glow: var(--stone-quantum-glow);
+}
+
+body[data-stone="gauntlet"] {
+  --active-stone: #fbbf24;
+  --active-stone-glow: rgba(251, 191, 36, 0.72);
+}
+
+body[data-stone="boss"] {
+  --active-stone: #a855f7;
+  --active-stone-glow: rgba(168, 85, 247, 0.75);
+}
+
+/* Luminous Character-Specific Atmospheric Overlays */
+body[data-stone="space"] .nebula-overlay,
+body[data-stone="codebreaker"] .nebula-overlay,
+body[data-stone="quantum"] .nebula-overlay {
+  background: radial-gradient(circle at 80% 20%, rgba(0, 229, 255, 0.24), transparent 52%),
+              radial-gradient(circle at 18% 80%, rgba(79, 70, 229, 0.32), transparent 60%);
+}
+
+body[data-stone="mind"] .nebula-overlay {
+  background: radial-gradient(circle at 50% 28%, rgba(255, 215, 0, 0.24), transparent 55%),
+              radial-gradient(circle at 80% 72%, rgba(217, 119, 6, 0.24), transparent 52%);
+}
+
+body[data-stone="reality"] .nebula-overlay {
+  background: radial-gradient(circle at 72% 28%, rgba(255, 42, 109, 0.26), transparent 52%),
+              radial-gradient(circle at 22% 72%, rgba(168, 85, 247, 0.28), transparent 60%);
+}
+
+body[data-stone="ricochet"] .nebula-overlay,
+body[data-stone="soul"] .nebula-overlay {
+  background: radial-gradient(circle at 50% 48%, rgba(255, 136, 0, 0.24), transparent 58%),
+              radial-gradient(circle at 85% 22%, rgba(59, 130, 246, 0.25), transparent 52%);
+}
+
+body[data-stone="power"] .nebula-overlay,
+body[data-stone="stormbreaker"] .nebula-overlay {
+  background: radial-gradient(circle at 50% 22%, rgba(192, 72, 255, 0.28), transparent 55%),
+              radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.30), transparent 60%);
+}
+
+body[data-stone="time"] .nebula-overlay {
+  background: radial-gradient(circle at 30% 28%, rgba(0, 255, 157, 0.24), transparent 52%),
+              radial-gradient(circle at 74% 72%, rgba(14, 165, 233, 0.24), transparent 60%);
+}
+
+body[data-stone="gauntlet"] .nebula-overlay,
+body[data-stone="boss"] .nebula-overlay {
+  background: radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.30), transparent 58%),
+              radial-gradient(circle at 20% 80%, rgba(168, 85, 247, 0.32), transparent 54%);
+}
+
+/* Edge Ambient Aura Screen Glow */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 998;
+  box-shadow: inset 0 0 65px var(--active-stone-glow);
+  transition: box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Base Reset & Full Viewport Sizing */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0d1326 0%, #151438 50%, #1a103c 100%);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Living Galaxy Starfield Canvas */
+#bg-starfield {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Luminous Cosmic Nebula Overlay */
+.nebula-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 28%, rgba(168, 85, 247, 0.26) 0%, transparent 48%),
+    radial-gradient(circle at 82% 72%, rgba(0, 229, 255, 0.22) 0%, transparent 52%),
+    radial-gradient(circle at 50% 45%, rgba(251, 191, 36, 0.12) 0%, transparent 60%);
+}
+
+/* Subtle Luminous Holo-Grid Overlay */
+.arcade-scanlines {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(rgba(255, 255, 255, 0.015) 50%, rgba(13, 19, 38, 0.18) 50%);
+  background-size: 100% 4px;
+  opacity: 0.22;
+}
+
+/* Main App Wrapper - True Full Viewport (100vw x 100vh) */
+#app-container {
+  position: relative;
+  z-index: 10;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Typography Helpers */
+.title-font {
+  font-family: var(--font-display);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.mono-font {
+  font-family: var(--font-mono);
+}
+
+.glow-text-gold {
+  color: #fde047;
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.85), 0 0 32px rgba(245, 158, 11, 0.55);
+}
+
+.glow-text-cyan {
+  color: #38bdf8;
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.85), 0 0 32px rgba(14, 165, 233, 0.5);
+}
+
+.glow-text-purple {
+  color: #d8b4fe;
+  text-shadow: 0 0 14px rgba(192, 132, 252, 0.85);
+}
+
+.glow-text-rose {
+  color: #fb7185;
+  text-shadow: 0 0 14px rgba(244, 63, 94, 0.85);
+}
+
+.glow-text-emerald {
+  color: #34d399;
+  text-shadow: 0 0 14px rgba(16, 185, 129, 0.85);
+}
+
+.glow-text-orange {
+  color: #fb923c;
+  text-shadow: 0 0 14px rgba(251, 146, 60, 0.85);
+}
+
+/* Interactive Buttons */
+.btn-cosmic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 26px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.92), rgba(139, 92, 246, 0.92));
+  border: 1.5px solid rgba(186, 230, 253, 0.55);
+  border-radius: 12px;
+  cursor: pointer;
+  outline: none;
+  transition: all var(--transition-fast);
+  box-shadow: 0 4px 24px rgba(56, 189, 248, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.btn-cosmic:hover {
+  transform: translateY(-2px) scale(1.02);
+  background: linear-gradient(135deg, #38bdf8, #a855f7);
+  box-shadow: 0 6px 30px rgba(56, 189, 248, 0.72), inset 0 1px 2px rgba(255, 255, 255, 0.65);
+}
+
+.btn-cosmic:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  border-color: rgba(254, 240, 138, 0.85);
+  color: #0f172a;
+  box-shadow: 0 4px 24px rgba(251, 191, 36, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.75);
+}
+
+.btn-gold:hover {
+  background: linear-gradient(135deg, #fde047, #fbbf24);
+  box-shadow: 0 6px 32px rgba(251, 191, 36, 0.8);
+}
+
+.btn-cyan {
+  background: linear-gradient(135deg, #06b6d4, #2563eb);
+  border-color: rgba(165, 243, 252, 0.7);
+  color: #ffffff;
+  box-shadow: 0 4px 22px rgba(6, 182, 212, 0.45);
+}
+
+.btn-green,
+.btn-emerald {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: rgba(167, 243, 208, 0.75);
+  color: #022c22;
+  box-shadow: 0 4px 22px rgba(16, 185, 129, 0.48);
+}
+
+.btn-green:hover,
+.btn-emerald:hover {
+  background: linear-gradient(135deg, #34d399, #10b981);
+  box-shadow: 0 6px 30px rgba(16, 185, 129, 0.75);
+}
+
+.btn-outline {
+  background: rgba(23, 35, 76, 0.72);
+  border: 1.5px solid rgba(148, 163, 184, 0.45);
+  color: var(--text-main);
+  box-shadow: none;
+}
+
+.btn-outline:hover {
+  background: rgba(38, 56, 114, 0.88);
+  border-color: #38bdf8;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #ff3b5c, #dc2626);
+  border-color: rgba(254, 202, 202, 0.6);
+  color: #ffffff;
+  box-shadow: 0 4px 18px rgba(255, 59, 92, 0.5);
+}
+
+.btn-danger:hover {
+  background: linear-gradient(135deg, #fb7185, #ef4444);
+  box-shadow: 0 6px 28px rgba(255, 59, 92, 0.75);
+}
+
+/* Luminous Glassmorphism Panel */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid var(--bg-card-border);
+  border-radius: 18px;
+  box-shadow: 0 12px 36px rgba(6, 10, 32, 0.65), 0 0 24px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* Animations */
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 15px var(--glow-color, rgba(56, 189, 248, 0.55));
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 32px var(--glow-color, rgba(56, 189, 248, 0.95));
+    transform: scale(1.05);
+  }
+}
+
+@keyframes shakeScreen {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-6px, 4px); }
+  40% { transform: translate(6px, -4px); }
+  60% { transform: translate(-4px, -3px); }
+  80% { transform: translate(4px, 3px); }
+}
+
+.shake-active {
+  animation: shakeScreen 0.35s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+.shake-heavy {
+  animation: shakeScreen 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+.shake-light {
+  animation: shakeScreen 0.22s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* Hit-stop flash overlay */
+.hit-stop-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.55;
+  transition: opacity 0.25s ease-out;
+}
+
+.cosmic-burst-particle {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+.floating-score-popup {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-shadow: 0 0 14px currentColor, 0 2px 6px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  z-index: 9995;
+  animation: floatUpFade 0.85s ease-out forwards;
+}
+
+@keyframes floatUpFade {
+  0% { opacity: 1; transform: translate(-50%, -40%) scale(0.9); }
+  25% { opacity: 1; transform: translate(-50%, -70%) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -135%) scale(1); }
+}
+
+.hidden {
+  display: none !important;
+}

@@ -1,0 +1,38 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body style="width:100vw; height:100vh; margin:0;">
+  <div id="game-board-container" style="width:1000px; height:600px; display:flex;"></div>
+  <script src="../js/audio.js"></script>
+  <script>window.soundEngine = new SoundEngine();</script>
+  <script src="../js/games/powerStone.js"></script>
+  <script src="../js/games/soulStone.js"></script>
+  <script>
+    try {
+      const container = document.getElementById('game-board-container');
+      window.powerStoneGame.start(container, () => console.log('Power complete'));
+      const pCanvas = document.getElementById('power-nav-canvas');
+      const pW = pCanvas ? pCanvas.width : -1;
+      const pH = pCanvas ? pCanvas.height : -1;
+      
+      window.soulStoneGame.start(container, () => console.log('Soul complete'));
+      const sCanvas = document.getElementById('soul-nav-canvas');
+      const sW = sCanvas ? sCanvas.width : -1;
+      const sH = sCanvas ? sCanvas.height : -1;
+      
+      const out = document.createElement('div');
+      out.id = 'diag-result';
+      out.textContent = 'POWER: ' + pW + 'x' + pH + ' | SOUL: ' + sW + 'x' + sH;
+      document.body.appendChild(out);
+    } catch(err) {
+      const out = document.createElement('div');
+      out.id = 'diag-result';
+      out.textContent = 'ERROR: ' + err.message + ' | ' + err.stack;
+      document.body.appendChild(out);
+    }
+  </script>
+</body>
+</html>

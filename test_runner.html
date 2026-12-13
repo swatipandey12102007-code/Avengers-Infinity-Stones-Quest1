@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Infinity Gauntlet Challenge - 10-Stage Automated Test Suite</title>
+  <link rel="stylesheet" href="css/theme.css?v=5">
+  <link rel="stylesheet" href="css/components.css?v=5">
+  <style>
+    body { padding: 24px; overflow-y: auto; font-family: monospace; background: #0d1326; color: #f8fafc; }
+    .test-pass { color: #10b981; }
+    .test-fail { color: #ff3b5c; font-weight: bold; }
+    .test-log { margin: 6px 0; padding: 4px 8px; background: rgba(255,255,255,0.06); border-radius: 4px; }
+    #test-summary { font-size: 1.2rem; font-weight: bold; margin-top: 16px; padding: 12px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Infinity Gauntlet Challenge - 10-Stage &amp; Failure Gate Test Suite</h1>
+  <div id="test-results"></div>
+  <div id="test-summary"></div>
+  <div id="dummy-container" style="display:none; width:900px; height:520px;"></div>
+
+  <!-- Core Scripts -->
+  <script src="js/audio.js?v=5"></script>
+  <script src="js/leaderboard.js?v=5"></script>
+
+  <!-- 10 Unique Mini-Game Scripts -->
+  <script src="js/games/spaceStone.js?v=5"></script>
+  <script src="js/games/mindStone.js?v=5"></script>
+  <script src="js/games/infinityCodebreaker.js?v=5"></script>
+  <script src="js/games/realityStone.js?v=5"></script>
+  <script src="js/games/shieldRicochet.js?v=5"></script>
+  <script src="js/games/powerStone.js?v=5"></script>
+  <script src="js/games/stormbreakerGrid.js?v=5"></script>
+  <script src="js/games/timeStone.js?v=5"></script>
+  <script src="js/games/soulStone.js?v=5"></script>
+  <script src="js/games/quantumBalance.js?v=5"></script>
+
+  <!-- Gauntlet & Boss -->
+  <script src="js/gauntlet.js?v=5"></script>
+
+  <script>
+    const results = document.getElementById('test-results');
+    const summary = document.getElementById('test-summary');
+    const dummy = document.getElementById('dummy-container');
+    let passed = 0;
+    let failed = 0;
+
+    function assert(condition, testName) {
+      const div = document.createElement('div');
+      div.className = 'test-log';
+      if (condition) {
+        passed++;
+        div.innerHTML = `<span class="test-pass">✔ PASS:</span> ${testName}`;
+      } else {
+        failed++;
+        div.innerHTML = `<span class="test-fail">✘ FAIL:</span> ${testName}`;
+      }
+      results.appendChild(div);
+    }
+
+    try {
+      // 1. Audio & Leaderboard
+      assert(typeof window.soundEngine !== 'undefined', 'AudioEngine instance exists');
+      assert(typeof window.leaderboardManager !== 'undefined', 'LeaderboardManager instance exists');
+      window.leaderboardManager.resetLeaderboard();
+      assert(window.leaderboardManager.getScores().length === 0, 'Leaderboard starts empty');
+
+      // 2. Stage 1: Space Stone (Quantum Wormhole Navigator)
+      assert(typeof window.spaceStoneGame !== 'undefined', 'Stage 1 SpaceStoneGame exists');
+      let spaceFailed = false;
+      window.spaceStoneGame.start(dummy, () => {}, () => { spaceFailed = true; });
+      assert(window.spaceStoneGame.ship.hull === 100, 'Space Stone starts at 100% hull');
+      assert(window.spaceStoneGame.ship.fuel > 0, 'Space Stone initializes Thruster Fuel');
+      assert(window.spaceStoneGame.sectors[0].wormholes.length >= 1, 'Space Stone has one-way wormholes');
+      assert(window.spaceStoneGame.sectors[0].beacons.length >= 2, 'Space Stone has Key Beacons');
+      window.spaceStoneGame.triggerFailure('Fuel Test');
+      assert(spaceFailed === true, 'Space Stone strict failure gate fires onFail');
+      window.spaceStoneGame.cleanUp();
+
+      // 3. Stage 2: Mind Stone (Neural Matrix Sync)
+      assert(typeof window.mindStoneGame !== 'undefined', 'Stage 2 MindStoneGame exists');
+      let mindFailed = false;
+      window.mindStoneGame.start(dummy, () => {}, () => { mindFailed = true; });
+      assert(window.mindStoneGame.nodes.length === 6, 'Mind Stone has 6 mandala nodes');
+      assert(['CW', 'CCW'].includes(window.mindStoneGame.roundRotationDir), 'Mind Stone tracks CW/CCW rotation');
+      window.mindStoneGame.isDemonstrating = false;
+      window.mindStoneGame.handleStrike('S1');
+      window.mindStoneGame.handleStrike('S2');
+      window.mindStoneGame.handleStrike('S3');
+      assert(mindFailed === true, 'Mind Stone strict failure gate triggers after 3 strikes');
+      window.mindStoneGame.cleanUp();
+
+      // 4. Stage 3: Iron Man Power Wire Connect (5x5 Flow Connect)
+      assert(typeof window.infinityCodebreakerGame !== 'undefined', 'Stage 3 InfinityCodebreakerGame exists');
+      let wireDone = false;
+      window.infinityCodebreakerGame.start(dummy, () => { wireDone = true; }, () => {});
+      assert(window.infinityCodebreakerGame.pairs.length === 4, 'Power Wire Connect has 4 colored wire pairs');
+      window.infinityCodebreakerGame.pairs.forEach(p => {
+        window.infinityCodebreakerGame.paths[p.id] = p.solution.map(pt => ({ ...pt }));
+      });
+      assert(window.infinityCodebreakerGame.pairs.every(p => window.infinityCodebreakerGame.isPairComplete(p.id)), 'Power Wire Connect solution completes all 4 wires');
+      window.infinityCodebreakerGame.cleanUp();
+
+      // 5. Stage 4: Reality Stone (3x3 Sliding Tile Puzzle 1-8)
+      assert(typeof window.realityStoneGame !== 'undefined', 'Stage 4 RealityStoneGame exists');
+      window.realityStoneGame.start(dummy, () => {}, () => {});
+      assert(window.realityStoneGame.board.length === 9, 'Reality Tile Slider initializes 3x3 board');
+      assert(!window.realityStoneGame.isBoardSolved(), 'Reality Tile Slider starts scrambled');
+      const nextHint = window.realityStoneGame.findNextOptimalTile();
+      assert(nextHint !== null, 'Reality Tile Slider BFS solver finds valid solution step');
+      window.realityStoneGame.cleanUp();
+
+      // 6. Stage 5: Captain America Protocol (Shield Bounce - 1 Round Only)
+      assert(typeof window.shieldRicochetGame !== 'undefined', 'Stage 5 ShieldRicochetGame exists');
+      let capFailed = false;
+      window.shieldRicochetGame.start(dummy, () => {}, () => { capFailed = true; });
+      assert(window.shieldRicochetGame.totalLevels === 1, 'Shield Bounce runs only once (totalLevels === 1)');
+      assert(window.shieldRicochetGame.absorbers.length >= 1, 'Shield Bounce includes red blocker bar');
+      window.shieldRicochetGame.throwsLeft = 0;
+      window.shieldRicochetGame.onShieldReturn(true);
+      assert(capFailed === true, 'Shield Bounce triggers onFail when throws run out');
+      window.shieldRicochetGame.cleanUp();
+
+      // 7. Stage 6: Power Stone (Orbital Core Stabilizer)
+      assert(typeof window.powerStoneGame !== 'undefined', 'Stage 6 PowerStoneGame exists');
+      let powerFailed = false;
+      window.powerStoneGame.start(dummy, () => {}, () => { powerFailed = true; });
+      assert(window.powerStoneGame.chainNodes.length === 4, 'Power Stone spawns 4 tethered ascending cores in Wave 1');
+      assert(window.powerStoneGame.mines.length >= 2, 'Power Stone spawns moving antimatter mines');
+      window.powerStoneGame.triggerFailure('Power Test');
+      assert(powerFailed === true, 'Power Stone triggers onFail on overload');
+      window.powerStoneGame.cleanUp();
+
+      // 8. Stage 7: Thor Protocol (6x6 Bifrost Circuit Overcharge)
+      assert(typeof window.stormbreakerGridGame !== 'undefined', 'Stage 7 StormbreakerGridGame exists');
+      window.stormbreakerGridGame.start(dummy, () => {}, () => {});
+      assert(window.stormbreakerGridGame.grid.length === 6 && window.stormbreakerGridGame.grid[0].length === 6, 'Stormbreaker uses 6x6 cosmic grid');
+      assert(window.stormbreakerGridGame.relayPositions.length === 3, 'Stormbreaker routes lightning to 3 planetary relays');
+      window.stormbreakerGridGame.cleanUp();
+
+      // 9. Stage 8: Time Stone (Chronos Multi-Ring Alignment)
+      assert(typeof window.timeStoneGame !== 'undefined', 'Stage 8 TimeStoneGame exists');
+      window.timeStoneGame.start(dummy, () => {}, () => {});
+      assert(window.timeStoneGame.rings.length === 4, 'Time Stone has 4 concentric Eye of Agamotto rings');
+      window.timeStoneGame.cleanUp();
+
+      // 10. Stage 9: Soul Stone (4x4 Vormir Symbol Grid)
+      assert(typeof window.soulStoneGame !== 'undefined', 'Stage 9 SoulStoneGame exists');
+      window.soulStoneGame.start(dummy, () => {}, () => {});
+      assert(window.soulStoneGame.grid.length === 4 && window.soulStoneGame.grid[0].length === 4, 'Soul Stone uses 4x4 symbol grid');
+      const sol9 = window.soulStoneGame.puzzleBank[window.soulStoneGame.activePuzzleIdx].solution;
+      window.soulStoneGame.grid = sol9.map(r => [...r]);
+      assert(window.soulStoneGame.getConflicts().size === 0, 'Soul Stone 4x4 solution has zero conflicts');
+      window.soulStoneGame.cleanUp();
+
+      // 11. Stage 10: Protect the Tesseract (Arcade Catch & Blaster)
+      assert(typeof window.quantumBalanceGame !== 'undefined', 'Stage 10 QuantumBalanceGame exists');
+      let qFailed = false;
+      window.quantumBalanceGame.start(dummy, () => {}, () => { qFailed = true; });
+      assert(window.quantumBalanceGame.energyTarget === 12, 'Protect the Tesseract requires 12 energy cells');
+      assert(window.quantumBalanceGame.hearts === 5, 'Protect the Tesseract starts with 5 shield hearts');
+      window.quantumBalanceGame.hearts = 1;
+      window.quantumBalanceGame.damageShield('Test');
+      assert(qFailed === true, 'Protect the Tesseract triggers onFail when hearts hit 0');
+      window.quantumBalanceGame.cleanUp();
+
+      // 12. Boss Finale
+      assert(typeof window.gauntletActivation !== 'undefined', 'GauntletActivationSequence exists');
+      assert(typeof window.gauntletActivation.startBossShowdown === 'function', '3-Phase Thanos Boss Showdown method exists');
+
+      summary.innerHTML = `<span class="test-pass">TEST SUITE COMPLETE: ${passed} PASSED, ${failed} FAILED</span>`;
+      summary.style.background = failed === 0 ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 59, 92, 0.2)';
+      summary.style.border = failed === 0 ? '1px solid #10b981' : '1px solid #ff3b5c';
+      console.log(`[TEST_RESULT] passed=${passed} failed=${failed}`);
+    } catch (err) {
+      failed++;
+      assert(false, `Unexpected Exception: ${err.message}`);
+      summary.innerHTML = `<span class="test-fail">TEST FAILED WITH EXCEPTION: ${err.message}</span>`;
+    }
+  </script>
+</body>
+</html>

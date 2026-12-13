@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>End-to-End 10-Stage &amp; Strict Failure Gate Validation</title>
+  <link rel="stylesheet" href="css/theme.css?v=5">
+  <link rel="stylesheet" href="css/components.css?v=5">
+  <style>
+    body { padding: 24px; font-family: monospace; background: #0d1326; color: #f8fafc; overflow-y: auto; }
+    .test-pass { color: #10b981; font-weight: bold; }
+    .test-fail { color: #ff3b5c; font-weight: bold; }
+    .test-step { margin: 6px 0; padding: 6px 12px; background: rgba(255,255,255,0.06); border-radius: 6px; }
+    #summary-box { font-size: 1.3rem; margin-top: 20px; padding: 14px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>INFINITY GAUNTLET CHALLENGE - 10-STAGE E2E VALIDATION</h1>
+  <div id="test-log-container"></div>
+  <div id="summary-box"></div>
+
+  <div id="test-app-mount" style="position:relative; width:1000px; height:700px; display:none;">
+    <header id="top-hud" class="hidden">
+      <div id="hud-stage-counter">STAGE 1/10</div>
+      <div id="hud-avatar-initial">A</div>
+      <div id="hud-player-name">AVENGER</div>
+      <div id="hud-stones-container">
+        <div id="socket-space"></div>
+        <div id="socket-mind"></div>
+        <div id="socket-codebreaker"></div>
+        <div id="socket-reality"></div>
+        <div id="socket-ricochet"></div>
+        <div id="socket-power"></div>
+        <div id="socket-stormbreaker"></div>
+        <div id="socket-time"></div>
+        <div id="socket-soul"></div>
+        <div id="socket-quantum"></div>
+      </div>
+      <div id="hud-combo-val">1x</div>
+      <div id="hud-accuracy-val">100%</div>
+      <div id="hud-score-val">0000</div>
+      <div id="hud-timer-val">00:00</div>
+      <button id="btn-return-menu"></button>
+      <button id="btn-toggle-sound"></button>
+      <button id="btn-open-leaderboard"></button>
+    </header>
+
+    <div id="screen-welcome" class="screen-view">
+      <input type="text" id="player-name-input" value="MelaChampion">
+      <button id="btn-start-mission">START</button>
+      <button id="btn-open-missions">MISSIONS</button>
+      <button id="btn-how-to-play">HOW TO PLAY</button>
+      <button id="btn-view-all-scores"></button>
+      <button id="btn-reset-board-welcome"></button>
+      <div id="top5-list-container"></div>
+    </div>
+
+    <div id="screen-briefing" class="modal-overlay hidden">
+      <div id="briefing-timer-fill"></div>
+      <button id="btn-skip-briefing">SKIP</button>
+    </div>
+
+    <div id="modal-hero-briefing" class="modal-overlay hidden">
+      <div id="hero-briefing-card">
+        <div id="hero-briefing-portrait-frame"><img id="hero-briefing-img" src="assets/images/characters/ironman.png"></div>
+        <div id="hero-briefing-name"></div>
+        <div id="hero-briefing-sub"></div>
+        <div id="hero-briefing-quote"></div>
+        <div id="hero-directive-list"></div>
+        <div id="hero-briefing-timer-fill"></div>
+        <button id="btn-hero-briefing-start">START</button>
+      </div>
+    </div>
+
+    <section id="screen-missions" class="screen-view hidden">
+      <button id="btn-back-from-missions">BACK</button>
+      <div class="missions-grid-10">
+        <div class="mission-card" data-launch-stage="0">1</div>
+        <div class="mission-card" data-launch-stage="1">2</div>
+        <div class="mission-card" data-launch-stage="2">3</div>
+        <div class="mission-card" data-launch-stage="3">4</div>
+        <div class="mission-card" data-launch-stage="4">5</div>
+        <div class="mission-card" data-launch-stage="5">6</div>
+        <div class="mission-card" data-launch-stage="6">7</div>
+        <div class="mission-card" data-launch-stage="7">8</div>
+        <div class="mission-card" data-launch-stage="8">9</div>
+        <div class="mission-card" data-launch-stage="9">10</div>
+      </div>
+    </section>
+
+    <section id="screen-game" class="screen-view hidden">
+      <div id="game-stone-badge"></div>
+      <div id="game-cs-concept"></div>
+      <div id="game-instructions"></div>
+      <div id="game-stage-indicator"></div>
+      <button id="btn-quick-retry"></button>
+      <div id="game-board-container" style="width:900px; height:500px;"></div>
+      <div id="hud-hero-companion" class="hidden">
+        <div id="companion-avatar-box"><div id="companion-svg-slot"></div></div>
+        <div id="companion-speech-bubble">
+          <div id="companion-hero-title"></div>
+          <div id="companion-message-text"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-gauntlet" class="screen-view hidden">
+      <div id="gauntlet-assembly-view">
+        <svg id="gauntlet-main-svg" viewBox="0 0 400 500">
+          <circle id="g-socket-space" cx="130" cy="142" r="14" />
+          <circle id="g-socket-mind" cx="200" cy="210" r="22" />
+          <circle id="g-socket-reality" cx="178" cy="140" r="14" />
+          <circle id="g-socket-power" cx="228" cy="142" r="14" />
+          <circle id="g-socket-time" cx="68" cy="145" r="14" />
+          <circle id="g-socket-soul" cx="275" cy="155" r="13" />
+        </svg>
+        <div id="gauntlet-charge-fill" style="width:0%;"></div>
+        <div id="gauntlet-status-text"></div>
+        <div id="gauntlet-subtext"></div>
+      </div>
+      <div id="thanos-boss-arena" class="hidden"></div>
+    </section>
+
+    <section id="screen-victory" class="screen-view hidden">
+      <div id="victory-rank-badge"></div>
+      <div id="victory-final-score"></div>
+      <div id="victory-total-time"></div>
+      <div id="victory-stones-grid"></div>
+      <button id="btn-victory-reset">NEW CHALLENGER</button>
+      <table><tbody id="victory-leaderboard-tbody"></tbody></table>
+    </section>
+
+    <div id="modal-mission-failed" class="modal-overlay hidden">
+      <div class="fail-main-title">MISSION FAILED — SECTOR LOCKED</div>
+      <div id="fail-reason-text"></div>
+      <div id="fail-stage-val"></div>
+      <div id="fail-score-val"></div>
+      <button id="btn-fail-retry">RETRY STAGE</button>
+      <button id="btn-fail-save-exit">END RUN &amp; SAVE SCORE</button>
+    </div>
+
+    <div id="modal-leaderboard" class="hidden">
+      <table><tbody id="modal-leaderboard-tbody"></tbody></table>
+      <button id="btn-close-leaderboard"></button>
+      <button id="btn-close-leaderboard-foot"></button>
+      <button id="btn-reset-leaderboard-confirm"></button>
+    </div>
+
+    <div id="modal-how-to-play" class="hidden">
+      <button id="btn-close-how-to-play"></button>
+      <button id="btn-close-how-to-play-foot"></button>
+    </div>
+  </div>
+
+  <script src="js/audio.js?v=5"></script>
+  <script src="js/leaderboard.js?v=5"></script>
+  <script src="js/games/spaceStone.js?v=5"></script>
+  <script src="js/games/mindStone.js?v=5"></script>
+  <script src="js/games/infinityCodebreaker.js?v=5"></script>
+  <script src="js/games/realityStone.js?v=5"></script>
+  <script src="js/games/shieldRicochet.js?v=5"></script>
+  <script src="js/games/powerStone.js?v=5"></script>
+  <script src="js/games/stormbreakerGrid.js?v=5"></script>
+  <script src="js/games/timeStone.js?v=5"></script>
+  <script src="js/games/soulStone.js?v=5"></script>
+  <script src="js/games/quantumBalance.js?v=5"></script>
+  <script src="js/gauntlet.js?v=5"></script>
+  <script src="js/main.js?v=5"></script>
+
+  <script>
+    const logBox = document.getElementById('test-log-container');
+    const summary = document.getElementById('summary-box');
+    let passes = 0;
+    let fails = 0;
+
+    function assert(cond, msg) {
+      const el = document.createElement('div');
+      el.className = 'test-step';
+      if (cond) {
+        passes++;
+        el.innerHTML = `<span class="test-pass">✔ PASS:</span> ${msg}`;
+      } else {
+        fails++;
+        el.innerHTML = `<span class="test-fail">✘ FAIL:</span> ${msg}`;
+      }
+      logBox.appendChild(el);
+    }
+
+    try {
+      window.leaderboardManager.resetLeaderboard();
+
+      // 1. Verify exactly 10 unique stages with zero duplicates
+      const keys = window.gameManager.stageKeys;
+      assert(keys.length === 10, 'Campaign has exactly 10 stages');
+      const modules = keys.map(k => window.gameManager.getGameModule(k));
+      assert(modules.every(m => m && typeof m.start === 'function'), 'All 10 stage modules are loaded and runnable');
+      assert(new Set(modules).size === 10, 'All 10 stage modules are strictly unique (ZERO duplicates)');
+      assert(document.querySelectorAll('#screen-missions .mission-card').length === 10, 'Mission Select renders all 10 stage cards');
+
+      // 2. Start Campaign at Stage 1
+      window.gameManager.startMission('E2EHero');
+      window.gameManager.closeBriefingAndStartGame();
+      assert(window.gameManager.currentGameIndex === 0, 'Campaign starts at Stage 1 (index 0)');
+
+      // 3. Test Strict Failure Gate (NO auto-promotion on failure!)
+      window.gameManager.onStageFailed('Fuel Depleted Test');
+      const failModal = document.getElementById('modal-mission-failed');
+      assert(!failModal.classList.contains('hidden'), 'Mission Failed overlay displayed on stage failure');
+      assert(document.getElementById('fail-reason-text').textContent === 'Fuel Depleted Test', 'Specific failure reason displayed');
+      assert(window.gameManager.currentGameIndex === 0, 'Strict Failure Gate blocks promotion (index remains 0)');
+      assert(window.gameManager.stagesMeta.space.earned === false, 'Failed stage is NOT marked earned');
+
+      // 4. Test Retry Stage button
+      document.getElementById('btn-fail-retry').click();
+      assert(failModal.classList.contains('hidden'), 'Retry button closes Mission Failed overlay');
+      assert(window.gameManager.currentGameIndex === 0, 'Retry restarts the locked stage cleanly');
+
+      // 5. Test End Run & Save Score button
+      window.gameManager.addScore(1250);
+      window.gameManager.onStageFailed('Hull Breached');
+      document.getElementById('btn-fail-save-exit').click();
+      assert(window.gameManager.currentScreen === 'screen-welcome', 'End Run & Save Score returns to Welcome screen');
+      assert(window.leaderboardManager.getScores().length === 1, 'End Run & Save Score persists real score to localStorage');
+      assert(window.leaderboardManager.getScores()[0].score === 1250, 'Saved leaderboard score matches 1250');
+
+      // 6. Verify Stage 4 Reality Tile Slider solution works
+      const board = document.getElementById('game-board-container');
+      window.realityStoneGame.start(board, () => {}, () => {});
+      window.realityStoneGame.board = [...window.realityStoneGame.solvedState];
+      assert(window.realityStoneGame.isBoardSolved() === true, 'Reality Tile Slider detects solved 1-to-8 state');
+      window.realityStoneGame.cleanUp();
+
+      // 7. Verify Stage 7 Stormbreaker 6x6 solution powers all 3 relays simultaneously
+      window.stormbreakerGridGame.start(board, () => {}, () => {});
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+          window.stormbreakerGridGame.grid[r][c].rot = window.stormbreakerGridGame.grid[r][c].solRot;
+        }
+      }
+      const relaysLit = window.stormbreakerGridGame.calculatePowerFlow();
+      assert(relaysLit === 3, 'Stormbreaker 6x6 solved layout powers all 3 planetary relays simultaneously');
+      window.stormbreakerGridGame.cleanUp();
+
+      // 8. Verify Stage 8 Time Stone Chronos Ring Lock
+      window.timeStoneGame.start(board, () => {}, () => {});
+      window.timeStoneGame.rings[0].angle = window.timeStoneGame.targetAngle;
+      assert(window.timeStoneGame.handleLockAttempt() === true, 'Chronos Ring 1 locks when aligned at 12 o\'clock');
+      assert(window.timeStoneGame.activeRingIdx === 1, 'Advances to Ring 2 after locking Ring 1');
+      window.timeStoneGame.cleanUp();
+
+      // 9. Verify Stage 9 Soul Stone 4x4 Symbol Grid solution
+      window.soulStoneGame.start(board, () => {}, () => {});
+      const sol9 = window.soulStoneGame.puzzleBank[window.soulStoneGame.activePuzzleIdx].solution;
+      window.soulStoneGame.grid = sol9.map(r => [...r]);
+      assert(window.soulStoneGame.getConflicts().size === 0, 'Soul Stone 4x4 solution passes with zero conflicts');
+      window.soulStoneGame.cleanUp();
+
+      // 10. Verify Stage 10 Protect the Tesseract
+      window.quantumBalanceGame.start(board, () => {}, () => {});
+      window.quantumBalanceGame.fireLaser();
+      assert(window.quantumBalanceGame.lasers.length === 1, 'Protect the Tesseract fires Repulsor lasers');
+      window.quantumBalanceGame.cleanUp();
+
+      // 11. Verify Boss Showdown Phases & Victory
+      window.gauntletActivation.startBossShowdown();
+      assert(window.gauntletActivation.phase === 1, 'Thanos Boss Showdown starts at Phase 1');
+      window.gauntletActivation.initPhase2();
+      assert(window.gauntletActivation.phase === 2 && window.gauntletActivation.shieldNodes.length === 4, 'Boss Phase 2 spawns 4 Infinity Shield Nodes');
+      window.gauntletActivation.initPhase3();
+      assert(window.gauntletActivation.phase === 3, 'Boss Phase 3 enters Infinity Snap Clash');
+      window.gauntletActivation.cleanUp();
+
+      window.gameManager.totalScore = 12500;
+      window.gameManager.onVictory();
+      assert(window.gameManager.currentScreen === 'screen-victory', 'Victory screen activates cleanly');
+      window.gameManager.resetGame();
+      assert(window.gameManager.currentScreen === 'screen-welcome', 'Reset returns to screen-welcome');
+
+      summary.innerHTML = `<span class="test-pass">FULL 10-STAGE E2E PASSED: ALL ${passes} STEPS SUCCESSFUL, ${fails} FAILS</span>`;
+      summary.style.background = fails === 0 ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 59, 92, 0.2)';
+      summary.style.border = fails === 0 ? '1px solid #10b981' : '1px solid #ff3b5c';
+      console.log(`[E2E_RESULT] passes=${passes} fails=${fails}`);
+    } catch (e) {
+      fails++;
+      assert(false, `Exception: ${e.message}`);
+      summary.innerHTML = `<span class="test-fail">E2E TEST FAILED: ${e.message}</span>`;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Full Game Progression Test</title>
+</head>
+<body>
+  <div id="log"></div>
+  <iframe id="game-frame" src="../index.html" style="width:1280px; height:720px;"></iframe>
+  <script>
+    const frame = document.getElementById('game-frame');
+    const log = document.getElementById('log');
+    function logMsg(m) {
+      console.log(m);
+      log.innerHTML += '<div>' + m + '</div>';
+    }
+
+    frame.onload = () => {
+      try {
+        const w = frame.contentWindow;
+        const gm = w.gameManager;
+        logMsg('GameManager found: ' + !!gm);
+        logMsg('Initial screen: ' + gm.currentScreen);
+
+        // Enter codename
+        w.document.getElementById('player-name-input').value = 'TestCadet';
+        w.document.getElementById('btn-start-mission').click();
+
+        logMsg('After start, screen: ' + gm.currentScreen);
+        logMsg('Current game index: ' + gm.currentGameIndex + ' (' + gm.stoneKeys[gm.currentGameIndex] + ')');
+
+        // Let's test launching each game index:
+        for (let i = 0; i < 6; i++) {
+          gm.launchMiniGame(i);
+          const stoneKey = gm.stoneKeys[i];
+          const mod = gm.currentActiveModule;
+          const boardHtml = w.document.getElementById('game-board-container').innerHTML;
+          logMsg('Game ' + i + ' (' + stoneKey + '): module exists=' + !!mod + ', container length=' + boardHtml.length);
+        }
+      } catch (e) {
+        logMsg('EXCEPTION: ' + e.message + ' ' + e.stack);
+      }
+    };
+  </script>
+</body>
+</html>
